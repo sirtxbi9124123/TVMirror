@@ -38,8 +38,8 @@ The app contains no Xiaomi-specific code. Things that may differ on other device
 Feedback about other devices is welcome (open an issue).
 
 ## Installation
-Download the APK from the [Releases](../../releases) page, or [build it yourself](#building).
-The APK contains 64-bit and 32-bit ARM code.
+There is no prebuilt APK yet (see [License](#license) for why): [build it yourself](#building), then
+install the APK as below. The APK contains 64-bit and 32-bit ARM code.
 
 ### Option A: USB stick or file transfer app
 1. Allow unknown sources: *Settings → Apps → Security & restrictions → Unknown sources* → allow the app
@@ -197,8 +197,14 @@ over a build signed with the same key.
 ## License
 TV Mirror is licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)), because it
 includes code from UxPlay (GPL-3.0). Third-party components: libplist (LGPL-2.1), OpenSSL (OpenSSL
-license), Media3 ExoPlayer (Apache-2.0). If you distribute the APK, you must also make the source code
-available under the GPL-3.0.
+license), Media3 ExoPlayer (Apache-2.0).
+
+**About distributing APKs:** the build currently bundles OpenSSL 1.1.1 (Google's NDK package). The
+OpenSSL 1.x license is not compatible with the GPL for distributing compiled programs, and on Android
+OpenSSL is not a system library (UxPlay points this out for its own packagers). Building for your own
+use is fine; to distribute APKs, the app would first have to be linked against OpenSSL 3.0 or later
+(Apache-2.0). That is why no prebuilt APK is published. Anyone distributing an APK must also provide
+the source code under the GPL-3.0.
 
 "AirPlay" is a trademark of Apple Inc. This app is not an Apple product and is not authorised by,
 affiliated with or endorsed by Apple. It is also not affiliated with Xiaomi or Google.
