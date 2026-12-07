@@ -1,164 +1,204 @@
-# TV Mirror – AirPlay-Empfänger für Google TV (Xiaomi TV Box S, 3. Gen.)
+# TV Mirror – AirPlay receiver for Android TV / Google TV
 
-Mit dieser App wird die TV-Box zum AirPlay-Empfänger. iPhone, iPad und Mac können ihren Bildschirm
-live auf den Fernseher spiegeln, inklusive Ton.
+TV Mirror turns an Android TV device into an AirPlay receiver. iPhone, iPad and Mac can mirror their
+screen to the TV with sound, and "send" videos (YouTube, Safari, …) that the TV then plays by itself.
 
-**Fertige APK:** `TVMirror-AirPlay.apk` (in diesem Ordner, enthält 64-Bit- und 32-Bit-ARM)
+> **Developed specifically for the Xiaomi TV Box S (3rd Gen)** (Google TV, Android 14) and tested only
+> on that device. It should also run on other Android TV / Google TV devices, see
+> [Compatibility](#compatibility).
 
-## Installation auf der Xiaomi TV Box S
+Built on the AirPlay server library of [UxPlay](https://github.com/FDH2/UxPlay), with Android's
+hardware decoders (MediaCodec) and [Media3 ExoPlayer](https://developer.android.com/media/media3).
 
-### Variante A: per USB-Stick oder Cloud (ohne Computer-Kenntnisse)
-1. Auf der Box die Unbekannten Quellen erlauben:
-   *Einstellungen → Apps → Sicherheit & Einschränkungen → Unbekannte Quellen* → die App erlauben,
-   mit der du installierst (z. B. „Send Files to TV“ oder einen Dateimanager wie „File Commander“).
-2. Die APK auf die Box bringen, z. B. mit der App **Send Files to TV** (Handy → TV) oder per USB-Stick.
-3. Die APK im Dateimanager öffnen → **Installieren**.
+## Features
+- **Screen mirroring** with sound (H.264 up to 1920×1080 at 60 fps, hardware decoded, AAC-ELD audio,
+  volume controlled from the Apple device, portrait and landscape)
+- **Send video**: YouTube app, Safari and other apps with an AirPlay button hand over the video and the
+  TV plays it in full quality; pause, seek and volume are controlled from the iPhone
+- **Always ready**: runs in the background and starts with the device; the picture opens by itself when
+  a device connects, whatever app is on screen
+- **Device approval**: a new device has to enter a 4-digit code shown on the TV the first time it
+  connects; known devices can be managed in the settings
+- The UI is in English and German
 
-### Variante B: per ADB über das Netzwerk (vom Mac aus)
-1. Auf der Box: *Einstellungen → System → Info* → 7× auf **Android TV OS-Build** klicken (Entwickleroptionen an).
-2. *Einstellungen → System → Entwickleroptionen* → **USB-Debugging** einschalten. Je nach Firmware heißt die Option auch „Netzwerk-Debugging“ oder „Kabelloses Debugging“.
-3. Auf dem Mac (IP der Box steht unter *Einstellungen → Netzwerk & Internet*):
+## Compatibility
+| | |
+|---|---|
+| Developed and tested on | **Xiaomi TV Box S (3rd Gen)**, Google TV, Android 14 |
+| Should work on | Android TV / Google TV devices with Android 7.0 or newer and an ARM CPU (32 or 64 bit) |
+| Not tested | Every other device, including Fire TV, Nvidia Shield, Chromecast with Google TV, TVs with built-in Android TV |
+
+The app contains no Xiaomi-specific code. Things that may differ on other devices:
+- **Standby**: the section [Standby](#standby-turn-the-tv-on-first) describes the Xiaomi firmware.
+  Other devices may stay reachable in standby, or may not.
+- **"Display over other apps"**: some devices have a settings page for this permission, so ADB is not
+  needed there.
+- **HDMI-CEC**: whether waking the device also turns on the TV depends on the device and the TV.
+
+Feedback about other devices is welcome (open an issue).
+
+## Installation
+Download the APK from the [Releases](../../releases) page, or [build it yourself](#building).
+The APK contains 64-bit and 32-bit ARM code.
+
+### Option A: USB stick or file transfer app
+1. Allow unknown sources: *Settings → Apps → Security & restrictions → Unknown sources* → allow the app
+   you install with (e.g. "Send Files to TV" or a file manager).
+2. Copy the APK to the device, e.g. with **Send Files to TV** (phone → TV) or a USB stick.
+3. Open the APK in the file manager → **Install**.
+
+### Option B: ADB over the network
+1. On the device: *Settings → System → About* → click **Android TV OS build** 7 times (developer options).
+2. *Settings → System → Developer options* → enable **USB debugging** (on some firmware it is called
+   "Network debugging" or "Wireless debugging").
+3. On your computer (the device's IP address is under *Settings → Network & Internet*):
    ```bash
-   /opt/homebrew/share/android-commandlinetools/platform-tools/adb connect <IP-der-Box>:5555
+   adb connect <device-ip>:5555
    ```
    ```bash
-   /opt/homebrew/share/android-commandlinetools/platform-tools/adb install -r TVMirror-AirPlay.apk
+   adb install -r TVMirror-AirPlay.apk
    ```
-   Beim ersten Verbinden auf dem Fernseher **„Zulassen“** bestätigen.
-4. Damit sich das Bild bei einer Verbindung von selbst öffnet, einmalig die Berechtigung
-   „Über anderen Apps einblenden“ geben (Google TV hat dafür meist keine Einstellungsseite).
-   **Nach jedem Update der App erneut ausführen**, die Box setzt die Berechtigung dabei zurück:
+   Confirm **"Allow"** on the TV the first time.
+4. So that the picture opens by itself when a device connects, grant the "Display over other apps"
+   permission once (Google TV usually has no settings page for it). **Repeat after every app update**,
+   the Xiaomi box resets the permission when the app is updated:
    ```bash
-   /opt/homebrew/share/android-commandlinetools/platform-tools/adb shell appops set com.tvmirror.receiver SYSTEM_ALERT_WINDOW allow
+   adb shell appops set com.tvmirror.receiver SYSTEM_ALERT_WINDOW allow
    ```
 
-## Benutzung
-1. **TV Mirror** nach der Installation **einmal öffnen**. Danach läuft der Empfänger im Hintergrund
-   weiter, solange die Box an ist, auch nach einem Neustart (Einstellung „Immer bereit“).
-   Die App muss also nicht geöffnet sein. Im Standby ist die Box aber nicht erreichbar (siehe unten).
-2. Apple-Gerät und Box müssen im **selben Netzwerk** sein (WLAN oder LAN, kein Gäste-Netz).
-3. iPhone/iPad: Kontrollzentrum → **Bildschirmsynchronisierung** → Name der Box wählen.
-   Mac: Kontrollzentrum → **Bildschirmsynchronisierung** → Name der Box wählen.
-   Das Bild öffnet sich von selbst, egal welche App gerade läuft.
-4. Einstellungen: Auf dem Startbildschirm der App die **OK-Taste** der Fernbedienung drücken.
-   - **Name ändern**
-   - **Geräte-Freigabe** (Standard: an): neue Geräte geben beim ersten Verbinden einen Code ein (siehe unten).
-   - **Bekannte Geräte**: Liste der freigegebenen Geräte, einzeln oder alle entfernen.
-   - **Immer bereit** (Standard: an): Empfänger läuft im Hintergrund, startet mit der Box.
-     Aus = wie früher, nur aktiv, solange die App offen ist.
-   - **Bei Verbindung Fernseher einschalten und Bild öffnen** (Standard: an)
+## Usage
+1. **Open TV Mirror once** after installing. From then on the receiver runs in the background while the
+   device is on, also after a restart ("Always ready"). The app does not have to be open.
+2. The Apple device and the TV device must be on the **same network** (Wi-Fi or LAN, no guest network).
+3. iPhone/iPad: Control Center → **Screen Mirroring** → choose the receiver.
+   Mac: Control Center → **Screen Mirroring** → choose the receiver.
+   The picture opens by itself, whatever app is running.
+4. Settings: press **OK** on the remote on the app's start screen.
+   - **Change name**
+   - **Device approval** (default: on): new devices enter a code on their first connection
+   - **Known devices**: list of approved devices; remove one or all
+   - **Always ready** (default: on): runs in the background and starts with the device.
+     Off = only active while the app is open.
+   - **On connection, turn on the TV and open the picture** (default: on)
 
-   Standardmäßig heißt der Empfänger „<Gerätename> AirPlay“ (z. B. „Xiaomi TV-Box AirPlay“).
-   Ist der Name gleich dem Gerätenamen der Box, hängt die App „AirPlay“ an. Sonst schließt Android 14
-   die Anmeldung im Netzwerk nicht ab, weil die Box diesen Namen schon für eigene Dienste nutzt.
-5. Beenden: **Zurück** oder **Home** auf der Fernbedienung, oder am Apple-Gerät „Synchronisierung beenden“.
-   Hat sich die App selbst geöffnet, schließt sie sich nach dem Beenden wieder. Der Fernseher zeigt
-   dann wieder das, was vorher lief.
+   By default the receiver is called "<device name> AirPlay" (e.g. "Xiaomi TV-Box AirPlay"). If the
+   name equals the device name, the app appends "AirPlay": Android 14 never finishes announcing a
+   service with the name the device already uses for its own services.
+5. Stop: **Back** or **Home** on the remote, or "Stop Mirroring" on the Apple device. If the app opened
+   by itself, it closes again afterwards and the TV shows what was on before.
 
-## Geräte-Freigabe (Code beim ersten Verbinden)
-Damit nicht jedes Gerät im WLAN ungefragt sein Bild auf den Fernseher bringen kann:
-1. Ein neues iPhone/iPad/Mac verbindet sich → am Gerät erscheint eine Code-Abfrage, auf dem Fernseher
-   ein großer 4-stelliger Code (öffnet sich von selbst, auch wenn gerade eine andere App läuft).
-2. Code eingeben → das Gerät ist ab jetzt bekannt und verbindet sich künftig ohne Code.
-3. Niemand gibt den Code ein → die Anzeige verschwindet nach 90 Sekunden, der Code wird ungültig.
+## Device approval (code on first connection)
+So that not every device on the network can put its screen on the TV:
+1. A new iPhone/iPad/Mac connects → it asks for a code, and the TV shows a large 4-digit code (it opens
+   by itself, even if another app is running).
+2. Enter the code → the device is known from now on and connects without a code.
+3. If nobody enters the code, it disappears after 90 seconds and becomes invalid.
 
-Verwalten: OK-Taste auf dem Startbildschirm der App → **Bekannte Geräte**. Ein entferntes Gerät muss
-beim nächsten Mal wieder den Code eingeben. Ausschalten: **Geräte-Freigabe** auf „Aus“.
+Manage devices: press OK on the app's start screen → **Known devices**. A removed device has to enter
+the code again next time. To switch it off: **Device approval** → "Off".
 
-Grenze: Apple-Geräte fragen immer nach dem Code. Ein selbst gebauter AirPlay-Client könnte die Abfrage
-wegen der Art, wie UxPlay die Kopplung umsetzt, umgehen. Gegen Gäste und Mitbewohner reicht das, als
-Sicherheitsgrenze gegen Angreifer im eigenen Netz ist es nicht gedacht.
+Limitation: Apple devices always ask for the code. A self-made AirPlay client could bypass it because of
+how UxPlay implements pairing. It is meant to keep out guests and flatmates, not attackers on your
+network.
 
-## Videos direkt senden
-Statt den Bildschirm zu spiegeln, übergibt das iPhone nur das Video. Die Box spielt es selbst ab
-(ExoPlayer): volle Qualität, das iPhone kann gesperrt oder anders benutzt werden, der Akku hält länger.
-- **YouTube-App:** Video öffnen → Cast-Symbol → **„AirPlay- & Bluetooth-Geräte“** → Box wählen.
-  (Das Cast-Symbol direkt auf die Box zu wählen nutzt Chromecast der Box, nicht diese App.)
-- **Safari / andere Apps:** Video abspielen → AirPlay-Symbol → Box wählen.
-- Pause, Vorspulen und Stopp am iPhone steuern die Box; die Fortschrittsanzeige am iPhone läuft mit,
-  die Lautstärketasten regeln die Lautstärke.
-- Auf der Box: **OK** zeigt die Bedienleiste, links/rechts spult, **Zurück** beendet das Video.
-- Getestet mit der YouTube-App und einer Video-Seite in Safari. Seiten mit DRM (Netflix, Apple TV+,
-  Disney+ …) gehen nicht. Der Player meldet sich wie ein Apple TV (`AppleCoreMedia`), weil manche
-  Video-Server ihre Videos nur an Apples Player ausliefern.
+## Send video
+Instead of mirroring the screen, the iPhone only hands over the video and the TV device plays it itself
+(ExoPlayer): full quality, the iPhone can be locked or used for something else, and its battery lasts
+longer.
+- **YouTube app:** open a video → Cast icon → **"AirPlay & Bluetooth devices"** → choose the receiver.
+  (Choosing the device directly in the Cast menu uses the device's built-in Chromecast, not this app.)
+- **Safari / other apps:** play the video → AirPlay icon → choose the receiver.
+- Pause, seek and stop on the iPhone control the TV; the progress bar on the iPhone follows, and the
+  volume buttons set the volume.
+- On the TV: **OK** shows the controls, left/right seeks, **Back** ends the video.
+- Tested with the YouTube app and a video website in Safari. Services with DRM (Netflix, Apple TV+,
+  Disney+ …) do not work. The player identifies itself like an Apple TV (`AppleCoreMedia`) because some
+  video servers only deliver to Apple's player.
 
-## Standby: Box zuerst einschalten
-Im Standby ist die Box für AirPlay **nicht erreichbar**. Das iPhone zeigt sie zwar oft noch an,
-die Verbindung schlägt aber fehl. Grund ist die Firmware der Xiaomi TV Box S (auf Logs geprüft):
-- Etwa 10 Sekunden nach dem Ausschalten legt sie die Box in den Tiefschlaf und ignoriert dabei die
-  Wachhalte-Sperren aller Apps.
-- Aufwecken lässt sie sich nur über Netzwerk-Ports, die System-Apps freigeben (Chromecast,
-  Google-TV-Fernbedienung). Selbst das klappt nur in den ersten ein bis zwei Minuten und nicht
-  zuverlässig. Ein eigener Port für AirPlay ließ sich zwar eintragen, weckte die Box aber nicht.
-  Der Energiemodus bringt dafür nichts, die mittlere Stufe reicht.
+## Standby: turn the TV on first
+On the Xiaomi TV Box S, the receiver is **not reachable in standby**. The iPhone often still lists it,
+but the connection fails. The reason is the firmware (verified in the system logs):
+- About 10 seconds after switching off, it puts the box into deep sleep and ignores the wake locks of
+  all apps.
+- It only wakes up for network ports registered by system apps (Chromecast, Google TV remote), and even
+  that works only during the first minute or two and not reliably. A wake port for AirPlay could be
+  registered via ADB, but did not wake the box. The energy mode setting makes no difference.
 
-**So geht es trotzdem bequem:** Fernseher einschalten. Schaltet der Fernseher auf den Eingang der Box,
-weckt er sie per HDMI-CEC auf. Dann am iPhone verbinden, das Bild öffnet sich von selbst.
-- Auf der Box muss HDMI-CEC an sein: *Einstellungen → Displays & Sound → HDMI-CEC* (Name je nach
-  Firmware leicht anders). Am Fernseher heißt CEC je nach Hersteller z. B. Anynet+ (Samsung),
-  SimpLink (LG), Bravia Sync (Sony).
-- Ohne die Berechtigung „Über anderen Apps einblenden“ (Installation, Schritt 4) öffnet sich das Bild
-  nicht von selbst. Die App zeigt dann einen gelben Hinweis.
-- Kommt eine Verbindung, während der Bildschirm der Box aus ist, die Box aber gerade wach ist, schaltet
-  die App den Bildschirm ein. Android TV schaltet dann per HDMI-CEC auch den Fernseher ein.
+**The convenient way:** turn the TV on. When the TV switches to the box's input, it wakes the box via
+HDMI-CEC. Then connect from the iPhone; the picture opens by itself.
+- HDMI-CEC must be on: *Settings → Display & Sound → HDMI-CEC* (the name varies by firmware). On the TV,
+  CEC is called e.g. Anynet+ (Samsung), SimpLink (LG), Bravia Sync (Sony).
+- Without the "Display over other apps" permission (installation, step 4) the picture does not open by
+  itself; the app then shows a yellow hint.
+- If a device connects while the screen is off but the box is awake, the app turns the screen on, and
+  Android TV then also turns on the TV via HDMI-CEC.
 
-## Was funktioniert / Einschränkungen
-- ✅ Bildschirmsynchronisierung (H.264, bis 1920×1080, 60 fps) mit Hardware-Decoder
-- ✅ Ton während der Spiegelung (AAC-ELD), Lautstärke vom Apple-Gerät steuerbar
-- ✅ Hoch- und Querformat (das Bild wird mit dem richtigen Seitenverhältnis angezeigt)
-- ⚠️ Reines Audio-Streaming (z. B. Musik-App → AirPlay ohne Bildschirm) nutzt das Format ALAC.
-  Android hat dafür meist keinen eingebauten Decoder, dann bleibt es stumm.
-- ✅ Videos direkt senden (YouTube-App, Safari und andere Seiten mit AirPlay-Knopf), siehe „Videos direkt senden“.
-- ⚠️ DRM-geschützte Inhalte (Netflix, Apple TV+, Disney+) gehen weder per Senden noch per Spiegelung,
-  iOS zeigt sie bei der Spiegelung schwarz.
-- ⚠️ Bild und Ton werden sofort ausgegeben (niedrige Latenz), aber nicht exakt per Zeitstempel synchronisiert.
-- ⚠️ Im Standby nicht erreichbar, siehe „Standby: Box zuerst einschalten“.
-- ✅ Geräte-Freigabe: neue Geräte brauchen einmalig einen Code vom Fernseher.
+Other devices may behave differently, see [Compatibility](#compatibility).
 
-## Fehlersuche
-- **Verbindung schlägt fehl, obwohl die Box angezeigt wird:** Box ist im Standby. Fernseher bzw. Box
-  einschalten und erneut verbinden.
-- **Code-Abfrage am iPhone kommt immer wieder:** Code vom Fernseher eingeben (nicht ein älterer).
-  Hilft das nicht: in der App unter „Bekannte Geräte“ das iPhone entfernen und neu verbinden.
-- **Box wird nach einem Neustart nicht angezeigt:** App nach der Installation einmal geöffnet?
-  „Immer bereit“ an?
-- **Box wird am iPhone nicht angezeigt:** App geöffnet? Selbes Netz? Manche Router blockieren
-  Multicast/mDNS zwischen WLAN und LAN oder zwischen 2,4 und 5 GHz („AP-/Client-Isolation“ abschalten).
-- **Verbindung bricht ab / schwarzes Bild:** App schließen und neu öffnen. Logs per ADB:
+## What works / limitations
+- ✅ Screen mirroring (H.264, up to 1920×1080, 60 fps) with hardware decoder
+- ✅ Sound while mirroring (AAC-ELD), volume controlled from the Apple device
+- ✅ Portrait and landscape (correct aspect ratio)
+- ✅ Send video (YouTube app, Safari and other apps with an AirPlay button)
+- ✅ Device approval: new devices need a one-time code from the TV
+- ⚠️ Audio-only AirPlay (e.g. Music app without screen) uses ALAC; Android usually has no decoder for
+  it, so it stays silent.
+- ⚠️ DRM-protected content (Netflix, Apple TV+, Disney+) works neither by sending nor by mirroring; iOS
+  shows it black when mirroring.
+- ⚠️ Picture and sound are output immediately (low latency) and not synchronised by timestamp.
+  Measured on the Xiaomi box: the picture comes about 80 ms before the sound (log tag `AVSync`), which
+  is below what most people notice.
+- ⚠️ Not reachable in standby on the Xiaomi box, see [Standby](#standby-turn-the-tv-on-first).
+
+## Troubleshooting
+- **Connection fails although the receiver is listed:** the device is in standby. Turn on the TV/device
+  and connect again.
+- **The iPhone keeps asking for the code:** enter the code currently shown on the TV (not an older one).
+  If that does not help, remove the iPhone under "Known devices" and connect again.
+- **Receiver not listed after a restart:** was the app opened once after installing? Is "Always ready" on?
+- **Receiver not listed on the iPhone:** same network? Some routers block multicast/mDNS between Wi-Fi
+  and LAN or between 2.4 and 5 GHz (disable "AP/client isolation").
+- **Connection drops / black picture:** close and reopen the app. Logs via ADB:
   ```bash
-  /opt/homebrew/share/android-commandlinetools/platform-tools/adb logcat -s UxPlay AirPlayNative AirPlayServer AirPlayService VideoDecoder AudioDecoder
+  adb logcat -s UxPlay AirPlayNative AirPlayServer AirPlayService VideoDecoder AudioDecoder VideoPlayback AVSync
   ```
 
-## Selbst bauen
-UxPlay und libplist sind Git-Submodule unter `third_party/`. Nach einem frischen Klonen zuerst holen:
+## Building
+UxPlay and libplist are git submodules under `third_party/`. After cloning:
 ```bash
 git submodule update --init
 ```
-Voraussetzungen (bereits installiert): JDK 17 (`brew install openjdk@17`), Android SDK unter
-`/opt/homebrew/share/android-commandlinetools` mit Platform 34, NDK 26.3 und CMake 3.22.1.
+Requirements: JDK 17, Android SDK with platform 34, NDK 26.3 and CMake 3.22.1 (set `sdk.dir` in
+`local.properties` or `ANDROID_HOME`).
 
 ```bash
-cd /Users/tobi/AirPlay && JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew assembleRelease
+./gradlew assembleRelease
 ```
-Ergebnis: `app/build/outputs/apk/release/app-release.apk`. Signiert ist sie mit dem lokalen
-Debug-Schlüssel (`~/.android/debug.keystore`). Updates lassen sich daher nur vom selben Mac aus drüberinstallieren.
+Result: `app/build/outputs/apk/release/app-release.apk`. The release build is signed with the local
+debug key (`~/.android/debug.keystore`) so it can be sideloaded directly; updates can only be installed
+over a build signed with the same key.
 
-## Aufbau
-| Teil | Datei |
+## Project structure
+| Part | File |
 |---|---|
-| AirPlay-Protokoll (Pairing, FairPlay, RTSP, RTP, NTP) | `third_party/UxPlay/lib` (UxPlay, GPL-3.0) |
-| Binäre Plists | `third_party/libplist` (LGPL-2.1) |
-| Kryptografie | OpenSSL 1.1.1 (Google-NDK-Paket `com.android.ndk.thirdparty:openssl`) |
-| JNI-Brücke | `app/src/main/cpp/airplay_jni.c` |
-| mDNS über Android NsdManager | `app/src/main/cpp/dnssd_android.c`, `AirPlayServer.java` |
-| Video-Decoder (MediaCodec → Surface) | `VideoDecoder.java` |
-| Audio-Decoder (MediaCodec → AudioTrack) | `AudioDecoder.java` |
-| Hintergrunddienst, Box wecken, Bild öffnen | `AirPlayService.java`, `BootReceiver.java` |
-| Einstellungen | `Prefs.java` |
-| Videos senden (HLS/URL → ExoPlayer) | `VideoPlayback.java`, `PlayerActivity.java` (Media3, Apache-2.0) |
-| Oberfläche (Leanback/TV) | `MainActivity.java`, `res/layout/activity_main.xml` |
+| AirPlay protocol (pairing, FairPlay, RTSP, RTP, NTP, HLS) | `third_party/UxPlay/lib` (UxPlay, GPL-3.0) |
+| Binary plists | `third_party/libplist` (LGPL-2.1) |
+| Cryptography | OpenSSL 1.1.1 (Google NDK package `com.android.ndk.thirdparty:openssl`) |
+| JNI bridge | `app/src/main/cpp/airplay_jni.c` |
+| mDNS via Android NsdManager | `app/src/main/cpp/dnssd_android.c`, `AirPlayServer.java` |
+| Video decoder (MediaCodec → Surface) | `VideoDecoder.java` |
+| Audio decoder (MediaCodec → AudioTrack) | `AudioDecoder.java` |
+| Background service, opening the picture | `AirPlayService.java`, `BootReceiver.java` |
+| Settings, known devices | `Prefs.java` |
+| Send video (HLS/URL → ExoPlayer) | `VideoPlayback.java`, `PlayerActivity.java` (Media3, Apache-2.0) |
+| A/V offset measurement | `SyncStats.java` |
+| UI (Leanback/TV) | `MainActivity.java`, `res/layout/activity_main.xml` |
 
-## Lizenz
-Die App enthält Code aus UxPlay (GPL-3.0). Für die private Nutzung ist das unproblematisch. Wer die APK
-weitergibt, muss den Quellcode unter der GPL-3.0 mitliefern. „AirPlay“ ist eine Marke von Apple Inc.
-Diese App ist kein Apple-Produkt und nicht von Apple autorisiert.
+## License
+TV Mirror is licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)), because it
+includes code from UxPlay (GPL-3.0). Third-party components: libplist (LGPL-2.1), OpenSSL (OpenSSL
+license), Media3 ExoPlayer (Apache-2.0). If you distribute the APK, you must also make the source code
+available under the GPL-3.0.
+
+"AirPlay" is a trademark of Apple Inc. This app is not an Apple product and is not authorised by,
+affiliated with or endorsed by Apple. It is also not affiliated with Xiaomi or Google.

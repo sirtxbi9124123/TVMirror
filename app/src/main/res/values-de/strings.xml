@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subtitle">AirPlay-Bildschirmsynchronisierung</string>
+    <string name="status_starting">Starte …</string>
+    <string name="status_ready">Bereit. Auf iPhone/iPad: Kontrollzentrum → „Bildschirmsynchronisierung“ → diesen Namen wählen. Am Mac: Kontrollzentrum → „Bildschirmsynchronisierung“.</string>
+    <string name="status_connecting">Verbinde mit %1$s …</string>
+    <string name="status_error">Fehler beim Starten des Servers (Code %1$d). Netzwerk prüfen und App neu öffnen.</string>
+    <string name="address">IP-Adresse: %1$s</string>
+    <string name="no_network">Kein Netzwerk – TV-Gerät und Apple-Gerät müssen im selben WLAN/LAN sein.</string>
+    <string name="hint_rename">OK-Taste drücken für Einstellungen (Name, Geräte-Freigabe, immer bereit …)</string>
+    <string name="rename_title">Name des Empfängers</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_rename">Name ändern (%1$s)</string>
+    <string name="settings_always_on">Immer bereit (im Hintergrund, auch nach Neustart): %1$s</string>
+    <string name="settings_auto_open">Bei Verbindung Fernseher einschalten und Bild öffnen: %1$s</string>
+    <string name="settings_permission">Automatisches Öffnen erlauben …</string>
+    <string name="on">An</string>
+    <string name="off">Aus</string>
+    <string name="hint_permission">Damit sich das Bild bei einer Verbindung von selbst öffnet, braucht die App die Berechtigung „Über anderen Apps einblenden“. Einmalig am Computer ausführen:\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
+    <string name="permission_adb">Dieses Gerät hat dafür keine Einstellungsseite. Einmalig am Computer ausführen (Gerät per ADB verbunden):\n\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
+    <string name="notification_channel">AirPlay-Empfänger</string>
+    <string name="notification_text">Bereit für AirPlay</string>
+    <string name="pin_title_unknown">Ein Gerät möchte sich verbinden. Code am Gerät eingeben:</string>
+    <string name="pin_hint">Nur beim ersten Mal nötig, danach ist das Gerät bekannt. Unbekanntes Gerät? Einfach nichts eingeben.</string>
+    <string name="settings_require_pin">Geräte-Freigabe (Code beim ersten Verbinden): %1$s</string>
+    <string name="settings_devices">Bekannte Geräte (%1$d) …</string>
+    <string name="devices_title">Bekannte Geräte</string>
+    <string name="devices_empty">Noch keine Geräte. Ein Gerät wird hier eingetragen, sobald es einmal den Code eingegeben hat.</string>
+    <string name="devices_remove_all">Alle entfernen</string>
+    <string name="device_remove_title">„%1$s“ entfernen?</string>
+    <string name="device_remove_message">Das Gerät muss beim nächsten Verbinden wieder den Code eingeben.</string>
+    <string name="device_remove">Entfernen</string>
+    <string name="device_unnamed">Unbenanntes Gerät</string>
+    <string name="device_added">hinzugefügt am %1$s</string>
+    <string name="video_error">Video konnte nicht abgespielt werden (%1$s).</string>
+</resources>

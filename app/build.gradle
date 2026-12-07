@@ -11,8 +11,8 @@ android {
         applicationId 'com.tvmirror.receiver'
         minSdk 24
         targetSdk 34
-        versionCode 9
-        versionName '1.4.3'
+        versionCode 10
+        versionName '1.5'
         ndk {
             // Xiaomi TV Box S (3rd gen) – both ABIs, because many TV firmwares use a 32-bit userspace
             abiFilters 'arm64-v8a', 'armeabi-v7a'
