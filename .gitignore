@@ -1,0 +1,16 @@
+# Build output
+build/
+app/build/
+app/.cxx/
+*.apk
+*.aab
+
+# Gradle / IDE
+.gradle/
+.idea/
+*.iml
+.kotlin/
+
+# Machine-specific
+local.properties
+.DS_Store
